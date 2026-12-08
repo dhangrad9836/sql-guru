@@ -1,0 +1,10 @@
+{
+  "name": "mri-sql-course",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MRI·SQL — a university-style SQL and data engineering course for MRI technologists, ending in an intelligence report dashboard.",
+  "scripts": {
+    "dev": "bun run scripts/serve.mjs",
+    "check": "bun run scripts/seed-check.mjs && bun run scripts/dashboard-check.mjs && bun run scripts/content-check.mjs"
+  }
+}

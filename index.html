@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRI·SQL — Clinical Data Engineering</title>
+<meta name="description" content="A university-style SQL course for MRI technologists: from first queries to CTEs, window functions, data engineering and a working intelligence report dashboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f4f1e9' stroke='%23131c25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%230d6a62' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23131c25'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MRI</span>
+      <span class="brand-text">
+        <span class="brand-name">MRI·SQL</span>
+        <span class="brand-sub">Clinical Data Engineering</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Course">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="lesson.html?m=m01&l=l1">Lessons</a>
+      <a href="lab.html">Lab</a>
+      <a href="capstones.html">Capstones</a>
+      <a href="capstone-dashboard.html">Dashboard</a>
+    </nav>
+    <span class="progress-chip">
+      <span class="bar-track"><span class="bar-fill" data-progress-bar></span></span>
+      <span data-progress-text>0 / 0</span>
+    </span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">A university-style course · 14 modules</div>
+      <h1 class="display">From the scanner room to the <em>data warehouse</em>.</h1>
+      <p class="lead">A complete SQL curriculum built for MRI technologists. Start with your first <code>SELECT</code>, work through joins, CTEs and window functions, learn to model and load data like an engineer — and finish by shipping an intelligence report dashboard for a four-scanner service.</p>
+      <div class="btn-row">
+        <a class="btn" href="lesson.html?m=m01&l=l1">Start Module 1</a>
+        <a class="btn btn-ghost" href="lab.html">Open the SQL lab</a>
+      </div>
+      <div class="hero-meta">
+        <span>14 modules</span>
+        <span><span data-lesson-count>57</span> lessons</span>
+        <span>4 capstones</span>
+        <span>Runs in your browser</span>
+      </div>
+    </div>
+
+    <div class="console" aria-label="Example query and result">
+      <div class="console-head">
+        <span>lab · scanner_occupancy.sql</span>
+        <span class="console-dots"><i></i><i></i><i></i></span>
+      </div>
+      <div class="console-body">
+        <pre><span class="tok-com">-- Occupied room time as a share of a</span>
+<span class="tok-com">-- 600-minute bookable day, FY2025</span>
+<span class="tok-kw">WITH</span> per_day <span class="tok-kw">AS</span> (
+  <span class="tok-kw">SELECT</span> scanner_id,
+         date(started_at) <span class="tok-kw">AS</span> d,
+         (julianday(<span class="tok-fn">MAX</span>(ended_at))
+          - julianday(<span class="tok-fn">MIN</span>(started_at))) * <span class="tok-num">1440</span> <span class="tok-kw">AS</span> span
+  <span class="tok-kw">FROM</span> studies
+  <span class="tok-kw">WHERE</span> status = <span class="tok-str">'COMPLETED'</span>
+  <span class="tok-kw">GROUP BY</span> scanner_id, d
+)
+<span class="tok-kw">SELECT</span> scanner_id,
+       <span class="tok-fn">ROUND</span>(<span class="tok-num">100.0</span> * <span class="tok-fn">AVG</span>(span) / <span class="tok-num">600</span>, <span class="tok-num">1</span>) <span class="tok-kw">AS</span> occupancy_pct
+<span class="tok-kw">FROM</span> per_day
+<span class="tok-kw">GROUP BY</span> scanner_id
+<span class="tok-kw">ORDER BY</span> occupancy_pct <span class="tok-kw">DESC</span>;</pre>
+      </div>
+      <div class="console-result">
+        <table>
+          <thead><tr><th>scanner_id</th><th>occupancy_pct</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>MR02</td><td>75.1</td><td><span class="occ"><span class="track"><span class="fill" style="width:75%"></span></span></span></td></tr>
+            <tr><td>MR03</td><td>74.3</td><td><span class="occ"><span class="track"><span class="fill" style="width:74%"></span></span></span></td></tr>
+            <tr><td>MR01</td><td>73.5</td><td><span class="occ"><span class="track"><span class="fill" style="width:73%"></span></span></span></td></tr>
+            <tr><td>MR04</td><td>54.5</td><td><span class="occ"><span class="track"><span class="fill warn" style="width:55%"></span></span></span></td></tr>
+          </tbody>
+        </table>
+        <p class="mono" style="font-size:9px;color:var(--muted);margin:10px 0 0;letter-spacing:.08em">REAL OUTPUT FROM THE COURSE DATABASE · 4 ROWS</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats-strip" style="margin-top:-1px">
+    <div class="stat-cell">
+      <div class="stat-value">14</div>
+      <div class="stat-label">Modules · 4 parts</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value" data-lesson-count>57</div>
+      <div class="stat-label">Lessons with exercises</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value">06</div>
+      <div class="stat-label">Capstone deliverables</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value">13</div>
+      <div class="stat-label">Tables in the MOI database</div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">Why this course</div>
+        <h2 class="section-title">Built from the scanner room outward</h2>
+        <p class="section-sub">Most SQL courses teach a generic shop database. This one is set in the department you already know: protocols, sequences, accession numbers, report turnaround, QA failures and a 1.5 T backup scanner that nobody wants to use.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-kicker">01 · Domain</div>
+        <h3 class="card-title">Your clinical knowledge is the advantage</h3>
+        <p>Every concept is grounded in imaging operations. Grain becomes the DICOM hierarchy; fan-out becomes counting series instead of studies; a no-show rate becomes a denominator argument. You are not learning SQL in the abstract — you are learning to interrogate a department.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">02 · Practice</div>
+        <h3 class="card-title">Every query actually runs</h3>
+        <p>The lab is a real SQLite engine in the browser, seeded with a deterministic twelve-month extract. Fifty-six lessons, dozens of editable examples, and an exercise in every one. Change a number, run it, see why the answer moved.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">03 · Outcome</div>
+        <h3 class="card-title">It ends in a product, not a certificate</h3>
+        <p>The final module is a working intelligence report: utilisation, turnaround, protocol compliance, repeat rate, critical findings, QA and a severity-ranked anomaly list — all computed by SQL you wrote and can defend line by line.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">The path</div>
+        <h2 class="section-title">Four parts, fourteen modules</h2>
+        <p class="section-sub">Sequential by design. Each part assumes the one before it; each module ends with a quiz and a lab you can attempt without the lesson open.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="syllabus.html">Full syllabus</a>
+    </div>
+    <div class="path" id="path"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">The finish line</div>
+        <h2 class="section-title">The intelligence report dashboard</h2>
+        <p class="section-sub">Your capstone is a briefing, not a chart wall. It scores the service against a rolling baseline, flags anomalies with z-scores, and names the scanners, protocols and radiologists that need attention.</p>
+      </div>
+      <a class="btn" href="capstone-dashboard.html">Open the live dashboard</a>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:0">
+      <div class="kpi">
+        <div class="kpi-label"><span class="dot live"></span> Scanner occupancy</div>
+        <div class="kpi-value">71<small>%</small></div>
+        <div class="kpi-sub">Fleet mean, room time ÷ 600-min day</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span class="dot live"></span> Reports within 24 h</div>
+        <div class="kpi-value">90<small>%</small></div>
+        <div class="kpi-sub">Final signed after study end</div>
+      </div>
+      <div class="kpi is-warn">
+        <div class="kpi-label"><span class="dot"></span> Protocol compliance</div>
+        <div class="kpi-value">60<small>%</small></div>
+        <div class="kpi-sub">Completed inside target minutes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span class="dot live"></span> Sequence repeat rate</div>
+        <div class="kpi-value">6.9<small>%</small></div>
+        <div class="kpi-sub">Series re-run for motion or artefact</div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.82rem">Illustrative values computed from the deterministic course database. The dashboard recomputes all eight tiles live, with a month filter and a drill list.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">How it works</div>
+        <h2 class="section-title">Read, run, break, prove</h2>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Four habits per lesson</h3>
+        <p style="color:var(--ink-soft)">Each lesson is around twenty-five to thirty-five minutes: a short argument, two to four runnable queries, an exercise with a hidden solution, and a lab at the end of the module. The quiz is five questions with explanations, because the explanations are the teaching.</p>
+        <ul style="color:var(--ink-soft);padding-left:20px">
+          <li><strong>Read</strong> the clinical framing before the syntax.</li>
+          <li><strong>Run</strong> every example in the lab; prediction first, then execution.</li>
+          <li><strong>Break</strong> it deliberately: remove a filter, cast a column, join one table too many.</li>
+          <li><strong>Prove</strong> the number with a numerator, a denominator and a stated exclusion.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What you need</h3>
+        <p style="color:var(--ink-soft)">No installation, no account, no server. A browser and the willingness to be wrong in public. Progress and quiz scores are stored locally in this browser; nothing is uploaded.</p>
+        <table style="width:100%;border-collapse:collapse;font-size:.9rem;color:var(--ink-soft)">
+          <tr><td style="padding:8px 0;border-bottom:1px solid var(--line)">Dialect</td><td style="padding:8px 0;border-bottom:1px solid var(--line);text-align:right">SQLite (sql.js 1.13)</td></tr>
+          <tr><td style="padding:8px 0;border-bottom:1px solid var(--line)">Prerequisites</td><td style="padding:8px 0;border-bottom:1px solid var(--line);text-align:right">None, but clinical work helps</td></tr>
+          <tr><td style="padding:8px 0;border-bottom:1px solid var(--line)">Study time</td><td style="padding:8px 0;border-bottom:1px solid var(--line);text-align:right">~75 hours full course</td></tr>
+          <tr><td style="padding:8px 0">Transferable to</td><td style="padding:8px 0;text-align:right">PostgreSQL, BigQuery, Snowflake, DuckDB</td></tr>
+        </table>
+        <div class="note" style="margin-top:18px"><strong>Already comfortable with SELECT?</strong> Take the <a href="syllabus.html">syllabus</a> and start at Module 5, or jump straight to the <a href="capstones.html">capstone briefs</a> and use the modules as reference.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">Capstones</div>
+        <h2 class="section-title">Four briefs and a final defence</h2>
+        <p class="section-sub">Each capstone is a small consulting engagement with a named stakeholder, a dataset scope, a deliverable and a rubric. Do them in order; they build toward the dashboard.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="capstones.html">Read the briefs</a>
+    </div>
+    <div class="grid-2" id="capstone-strip"></div>
+  </div>
+</section>
+
+<section class="section" style="border-bottom:0">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:30px;align-items:flex-end;flex-wrap:wrap">
+    <div>
+      <div class="section-kicker">Begin</div>
+      <h2 class="section-title" style="margin-bottom:8px">The first query is twenty minutes away.</h2>
+      <p class="muted" style="margin:0;max-width:44em">Module 1 starts where you already are: a worklist, a scanner and a question nobody has time to answer.</p>
+    </div>
+    <a class="btn" href="lesson.html?m=m01&l=l1">Start Module 1 →</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>MRI·SQL — a university-style course in clinical data engineering. Built for MRI technologists moving into data. All patient data is synthetic.</p>
+    <p class="mono">SQLite · sql.js · GitHub Pages · <span data-year></span></p>
+  </div>
+</footer>
+
+<script src="data/schema.js"></script>
+<script src="data/seed.js"></script>
+<script src="data/modules/m01.js"></script>
+<script src="data/modules/m02.js"></script>
+<script src="data/modules/m03.js"></script>
+<script src="data/modules/m04.js"></script>
+<script src="data/modules/m05.js"></script>
+<script src="data/modules/m06.js"></script>
+<script src="data/modules/m07.js"></script>
+<script src="data/modules/m08.js"></script>
+<script src="data/modules/m09.js"></script>
+<script src="data/modules/m10.js"></script>
+<script src="data/modules/m11.js"></script>
+<script src="data/modules/m12.js"></script>
+<script src="data/modules/m13.js"></script>
+<script src="data/modules/m14.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

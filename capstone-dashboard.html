@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRI Operations Intelligence Report · FY2025</title>
+<meta name="description" content="A live intelligence report dashboard over the course database: occupancy, turnaround, protocol compliance, repeats, critical findings and anomalies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f4f1e9' stroke='%23131c25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%230d6a62' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23131c25'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MRI</span>
+      <span class="brand-text">
+        <span class="brand-name">MRI·SQL</span>
+        <span class="brand-sub">Clinical Data Engineering</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Course">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="lesson.html?m=m01&l=l1">Lessons</a>
+      <a href="lab.html">Lab</a>
+      <a href="capstones.html">Capstones</a>
+      <a href="capstone-dashboard.html" class="active">Dashboard</a>
+    </nav>
+    <span class="progress-chip">
+      <span class="bar-track"><span class="bar-fill" data-progress-bar></span></span>
+      <span data-progress-text>0 / 0</span>
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="brief">
+    <div class="brief-head">
+      <div>
+        <span class="brief-classification">Internal · synthetic data · no PHI</span>
+        <h1>MRI Operations Intelligence Report</h1>
+        <p class="brief-sub">A working capstone: eight live metrics, a twelve-month trend, a scanner league table, protocol compliance and a severity-ranked anomaly screen — computed by SQL over the course database.</p>
+      </div>
+      <div class="brief-meta">
+        <div>Period<b id="meta-period">FY2025</b></div>
+        <div>Data through<b id="meta-through">—</b></div>
+        <div>Extract<b id="meta-extract">—</b></div>
+        <div>Generated<b id="meta-generated">—</b></div>
+      </div>
+    </div>
+
+    <div class="dash-toolbar">
+      <label for="month-select">Period
+        <select id="month-select">
+          <option value="all" selected>FY2025 (full year)</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost btn-sm" id="print-btn" type="button">Print / PDF</button>
+      <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Recompute</button>
+      <div class="sev-legend">
+        <span><span class="dot live"></span> on target</span>
+        <span><span class="dot" style="background:var(--amber)"></span> watch</span>
+        <span><span class="dot" style="background:var(--red)"></span> action</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="dash-content">
+    <div class="loading"><div class="spinner"></div>Building the report from SQL</div>
+  </div>
+
+  <div class="freshness">
+    <span id="fresh-left">MOI · 13 tables · synthetic FY2025 extract</span>
+    <span id="fresh-right">Every tile runs a documented query in your browser</span>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>Capstone artifact for MRI·SQL. Metrics are descriptive; no causal claims are made from this synthetic extract.</p>
+    <p class="mono">SQLite · sql.js · <span data-year></span></p>
+  </div>
+</footer>
+
+<script src="data/schema.js"></script>
+<script src="data/seed.js"></script>
+<script src="vendor/sql-wasm.js"></script>
+<script src="data/dashboard-sql.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/db.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstones · MRI·SQL</title>
+<meta name="description" content="Four capstone briefs and the final intelligence report dashboard, with rubrics and starter SQL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f4f1e9' stroke='%23131c25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%230d6a62' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23131c25'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MRI</span>
+      <span class="brand-text">
+        <span class="brand-name">MRI·SQL</span>
+        <span class="brand-sub">Clinical Data Engineering</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Course">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="lesson.html?m=m01&l=l1">Lessons</a>
+      <a href="lab.html">Lab</a>
+      <a href="capstones.html" class="active">Capstones</a>
+      <a href="capstone-dashboard.html">Dashboard</a>
+    </nav>
+    <span class="progress-chip">
+      <span class="bar-track"><span class="bar-fill" data-progress-bar></span></span>
+      <span data-progress-text>0 / 0</span>
+    </span>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="wrap">
+    <div class="section-kicker">Assessment · Capstone studio</div>
+    <h1>Four briefs, one product</h1>
+    <p class="lead">Each capstone is a short consulting engagement: a named stakeholder, a real decision, a dataset scope and a written deliverable. Do them in order. C1 to C3 produce the analyses that the final dashboard packages; C4 adds the patient dimension.</p>
+    <div class="btn-row" style="margin-top:22px">
+      <a class="btn" href="capstone-dashboard.html">See the finished dashboard</a>
+      <a class="btn btn-ghost" href="lab.html">Open the lab</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:44px">
+
+<section class="capstone" id="c1">
+  <div class="capstone-head">
+    <div>
+      <div class="capstone-id">Capstone C1 · Operations</div>
+      <h2>The scanner capacity war room</h2>
+      <p class="question">The director has budget for either a Saturday list on MR01 or a software upgrade on MR04. Which one buys more capacity, and how would you prove it?</p>
+    </div>
+    <span class="level-badge core">Core</span>
+  </div>
+  <div class="capstone-body">
+    <div class="capstone-col">
+      <h4>Scope and questions</h4>
+      <ul>
+        <li>Occupied room time per scanner-day against a 600-minute bookable day. State the denominator explicitly.</li>
+        <li>Where the day leaks: gaps between studies, late starts, overruns, and days with no activity at all.</li>
+        <li>Which protocols consume the most room time, and whether the target duration is honest.</li>
+        <li>Marginal capacity of a Saturday list versus the observed utilisation of MR04.</li>
+      </ul>
+      <h4>Techniques required</h4>
+      <ul>
+        <li>Aggregation with conditional logic, half-open date filters, weekday handling.</li>
+        <li>A CTE pipeline: study level → scanner-day → scanner-month.</li>
+        <li>Window functions for running totals and for ranking days by occupancy.</li>
+        <li>A gap analysis using <code>LAG</code> over start times within a scanner-day.</li>
+      </ul>
+    </div>
+    <div class="capstone-col">
+      <h4>Deliverable</h4>
+      <ul>
+        <li>A one-page memo: the recommendation, three supporting numbers, one chart, and the assumption that would change your mind.</li>
+        <li>A SQL appendix that a reviewer can run end to end in the lab.</li>
+        <li>A short paragraph on what the data cannot tell you (for example, demand that was never booked).</li>
+      </ul>
+      <h4>Rubric</h4>
+      <table class="rubric">
+        <tr><td>Metric definition names numerator, denominator and exclusions</td><td>25</td></tr>
+        <tr><td>Gap and overrun analysis is defensible and reproducible</td><td>25</td></tr>
+        <tr><td>Recommendation follows from the numbers, not from intuition</td><td>25</td></tr>
+        <tr><td>Limitations stated honestly</td><td>15</td></tr>
+        <tr><td>SQL is readable, commented and runs without edits</td><td>10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="capstone-col" style="border-top:1px solid var(--line)">
+    <h4>Starter SQL</h4>
+    <pre><code class="language-sql">-- Occupancy per scanner, and the gap between booked room time and scan time
+WITH per_day AS (
+  SELECT scanner_id,
+         date(started_at) AS day,
+         COUNT(*) AS studies,
+         (julianday(MAX(ended_at)) - julianday(MIN(started_at))) * 1440 AS span_min,
+         SUM((julianday(ended_at) - julianday(started_at)) * 1440) AS scan_min
+  FROM studies
+  WHERE status = 'COMPLETED'
+  GROUP BY scanner_id, day
+)
+SELECT scanner_id,
+       COUNT(*) AS scanner_days,
+       ROUND(AVG(studies), 1) AS studies_per_day,
+       ROUND(AVG(span_min), 0) AS occupied_min,
+       ROUND(100.0 * AVG(span_min) / 600, 1) AS occupancy_pct,
+       ROUND(100.0 * AVG(scan_min) / NULLIF(AVG(span_min), 0), 1) AS scan_share_of_room_time
+FROM per_day
+GROUP BY scanner_id
+ORDER BY occupancy_pct DESC;</code></pre>
+  </div>
+</section>
+
+<section class="capstone" id="c2">
+  <div class="capstone-head">
+    <div>
+      <div class="capstone-id">Capstone C2 · Reporting</div>
+      <h2>Report turnaround and critical findings</h2>
+      <p class="question">The trust promises a final report within 24 hours. Are we keeping that promise, where does it break, and are critical findings communicated faster than the routine backlog?</p>
+    </div>
+    <span class="level-badge core">Core</span>
+  </div>
+  <div class="capstone-body">
+    <div class="capstone-col">
+      <h4>Scope and questions</h4>
+      <ul>
+        <li>TAT distribution: mean, median, p90 and the share inside 24 hours. Never report the mean alone.</li>
+        <li>Breach attribution by scanner, protocol, hour of day, weekday and radiologist.</li>
+        <li>Critical findings: count, share, and whether their TAT differs from routine reports.</li>
+        <li>Addenda as a rework signal, and unreported studies as a different failure.</li>
+      </ul>
+      <h4>Techniques required</h4>
+      <ul>
+        <li>Self-joins and multi-table joins to enrich a report with its study and scanner.</li>
+        <li>Percentiles with <code>NTILE</code> or <code>ROW_NUMBER</code> arithmetic (SQLite has no <code>PERCENTILE_CONT</code>).</li>
+        <li><code>CASE</code> bands and conditional aggregation for the breach mix.</li>
+        <li><code>LAG</code> or a correlated subquery to compare a radiologist with their own baseline.</li>
+      </ul>
+    </div>
+    <div class="capstone-col">
+      <h4>Deliverable</h4>
+      <ul>
+        <li>A breach register: the worst 20 reports with hours, scanner, radiologist and severity.</li>
+        <li>A memo with one causal hypothesis and the query that would test it.</li>
+        <li>A definition note explaining exactly which reports are excluded and why.</li>
+      </ul>
+      <h4>Rubric</h4>
+      <table class="rubric">
+        <tr><td>Distribution reported correctly, not just the mean</td><td>25</td></tr>
+        <tr><td>Breach attribution is complete and avoids double counting</td><td>25</td></tr>
+        <tr><td>Critical-finding comparison is like-for-like</td><td>20</td></tr>
+        <tr><td>Exclusions and unreported studies handled explicitly</td><td>20</td></tr>
+        <tr><td>Memo is actionable and brief</td><td>10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="capstone-col" style="border-top:1px solid var(--line)">
+    <h4>Starter SQL</h4>
+    <pre><code class="language-sql">WITH tat AS (
+  SELECT s.study_id, s.scanner_id, r.radiologist_id, r.critical_finding,
+         (julianday(r.final_at) - julianday(s.ended_at)) * 24 AS hours
+  FROM studies AS s
+  JOIN reports AS r ON r.study_id = s.study_id
+),
+ranked AS (
+  SELECT *,
+         ROW_NUMBER() OVER (ORDER BY hours) AS rn,
+         COUNT(*) OVER () AS n
+  FROM tat
+)
+SELECT CASE WHEN critical_finding = 1 THEN 'critical' ELSE 'routine' END AS cohort,
+       COUNT(*) AS reports,
+       ROUND(AVG(hours), 1) AS mean_hours,
+       ROUND(MAX(CASE WHEN rn = CAST(n * 0.90 AS INTEGER) THEN hours END), 1) AS p90_hours,
+       ROUND(100.0 * SUM(CASE WHEN hours <= 24 THEN 1 ELSE 0 END) / COUNT(*), 1) AS within_24_pct
+FROM ranked
+GROUP BY cohort;</code></pre>
+  </div>
+</section>
+
+<section class="capstone" id="c3">
+  <div class="capstone-head">
+    <div>
+      <div class="capstone-id">Capstone C3 · Quality</div>
+      <h2>Protocol compliance and sequence repeats</h2>
+      <p class="question">Every protocol has a target duration and every repeat costs room time. Which protocols overrun, which sequences are re-run, and is the cause the scanner, the technologist or the patient?</p>
+    </div>
+    <span class="level-badge advanced">Advanced</span>
+  </div>
+  <div class="capstone-body">
+    <div class="capstone-col">
+      <h4>Scope and questions</h4>
+      <ul>
+        <li>Compliance rate per protocol: completed inside target minutes, with the target stated.</li>
+        <li>Repeat rate per sequence and per scanner; repeats per study as a distribution.</li>
+        <li>Technologist effect after controlling for protocol mix — the naive comparison will mislead.</li>
+        <li>Scanner software version and QA failures as candidate explanations.</li>
+      </ul>
+      <h4>Techniques required</h4>
+      <ul>
+        <li>Fan-out control: never join studies to series twice without pre-aggregating.</li>
+        <li>Ratio metrics with explicit denominators, and <code>NULLIF</code> to avoid divide-by-zero.</li>
+        <li>Window functions for peer comparison and for ranking within protocol.</li>
+        <li>A cohort or stratified comparison instead of a single overall average.</li>
+      </ul>
+    </div>
+    <div class="capstone-col">
+      <h4>Deliverable</h4>
+      <ul>
+        <li>A ranked table of protocols by overrun, with volume so small-n rows can be suppressed.</li>
+        <li>A short investigation into one high-repeat sequence, with the evidence you would collect next.</li>
+        <li>A recommendation that distinguishes training, protocol design and equipment.</li>
+      </ul>
+      <h4>Rubric</h4>
+      <table class="rubric">
+        <tr><td>No fan-out; grain stated at every step</td><td>25</td></tr>
+        <tr><td>Ratios have explicit, stable denominators</td><td>25</td></tr>
+        <tr><td>Confounding (protocol mix, volume) addressed</td><td>25</td></tr>
+        <tr><td>Recommendation separates training, protocol and equipment</td><td>15</td></tr>
+        <tr><td>Small-n cases suppressed or flagged</td><td>10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="capstone-col" style="border-top:1px solid var(--line)">
+    <h4>Starter SQL</h4>
+    <pre><code class="language-sql">-- Protocol overrun and repeat rate without double counting studies
+WITH base AS (
+  SELECT s.study_id, s.protocol_id, s.scanner_id,
+         (julianday(s.ended_at) - julianday(s.started_at)) * 1440 AS minutes
+  FROM studies AS s
+  WHERE s.status = 'COMPLETED'
+),
+series_agg AS (
+  SELECT study_id,
+         COUNT(*) AS series,
+         SUM(is_repeated) AS repeats
+  FROM series
+  GROUP BY study_id
+)
+SELECT p.name,
+       COUNT(*) AS studies,
+       p.target_minutes,
+       ROUND(AVG(b.minutes), 1) AS avg_minutes,
+       ROUND(100.0 * SUM(CASE WHEN b.minutes <= p.target_minutes THEN 1 ELSE 0 END) / COUNT(*), 1) AS compliance_pct,
+       ROUND(100.0 * SUM(sa.repeats) / SUM(sa.series), 2) AS repeat_pct
+FROM base AS b
+JOIN protocols AS p ON p.protocol_id = b.protocol_id
+JOIN series_agg AS sa ON sa.study_id = b.study_id
+GROUP BY p.protocol_id
+ORDER BY compliance_pct ASC;</code></pre>
+  </div>
+</section>
+
+<section class="capstone" id="c4">
+  <div class="capstone-head">
+    <div>
+      <div class="capstone-id">Capstone C4 · Patients</div>
+      <h2>Patient cohorts and follow-up intelligence</h2>
+      <p class="question">Which patients come back, who was recommended follow-up and never scanned, and how would you build that list without breaching anyone's privacy?</p>
+    </div>
+    <span class="level-badge advanced">Advanced</span>
+  </div>
+  <div class="capstone-body">
+    <div class="capstone-col">
+      <h4>Scope and questions</h4>
+      <ul>
+        <li>First-study month cohorts, and the share returning within 30, 90 and 180 days.</li>
+        <li>Referral-source mix and how it predicts return rate.</li>
+        <li>Patients with a critical finding and no subsequent study — a clinical follow-up signal, with all the caveats.</li>
+        <li>De-identification: what you would remove before this left the department.</li>
+      </ul>
+      <h4>Techniques required</h4>
+      <ul>
+        <li>Self-joins on patient history and <code>ROW_NUMBER</code> to find the first study.</li>
+        <li>Date arithmetic with <code>julianday</code> and cohort bucketing with <code>strftime</code>.</li>
+        <li>Anti-joins to find absence of a later study.</li>
+        <li>Aggregation with cohort denominators that do not drift as data arrives.</li>
+      </ul>
+    </div>
+    <div class="capstone-col">
+      <h4>Deliverable</h4>
+      <ul>
+        <li>A cohort retention table by first-study month.</li>
+        <li>A follow-up exception list, de-identified, with the clinical caveats stated.</li>
+        <li>A privacy note: minimum necessary fields, retention, and who may see the result.</li>
+      </ul>
+      <h4>Rubric</h4>
+      <table class="rubric">
+        <tr><td>Cohort definition and denominator are stable</td><td>25</td></tr>
+        <tr><td>Retention windows computed correctly at the boundaries</td><td>25</td></tr>
+        <tr><td>Exception list is genuinely actionable</td><td>20</td></tr>
+        <tr><td>Clinical and statistical caveats stated</td><td>20</td></tr>
+        <tr><td>Privacy handling is specific, not boilerplate</td><td>10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="capstone-col" style="border-top:1px solid var(--line)">
+    <h4>Starter SQL</h4>
+    <pre><code class="language-sql">WITH first_visit AS (
+  SELECT patient_id,
+         MIN(date(started_at)) AS first_day
+  FROM studies
+  WHERE status = 'COMPLETED'
+  GROUP BY patient_id
+),
+returns AS (
+  SELECT f.patient_id,
+         f.first_day,
+         MIN(julianday(s.started_at) - julianday(f.first_day)) AS days_to_return
+  FROM first_visit AS f
+  JOIN studies AS s
+    ON s.patient_id = f.patient_id
+   AND date(s.started_at) > f.first_day
+  GROUP BY f.patient_id, f.first_day
+)
+SELECT strftime('%Y-%m', first_day) AS cohort,
+       COUNT(*) AS patients,
+       ROUND(100.0 * SUM(CASE WHEN days_to_return <= 90 THEN 1 ELSE 0 END) / COUNT(*), 1) AS returned_90d_pct
+FROM returns
+GROUP BY cohort
+ORDER BY cohort;</code></pre>
+  </div>
+</section>
+
+<section class="section" style="padding-left:0;padding-right:0">
+  <div class="section-head">
+    <div>
+      <div class="section-kicker">Final deliverable</div>
+      <h2 class="section-title">The intelligence report and its defence</h2>
+      <p class="section-sub">The dashboard at the end of this course is not a mockup. It runs eight live SQL metrics, a twelve-month trend, a scanner league table, a protocol drift table, a z-score anomaly list and a written narrative — all against the same database you have been querying since Module 1.</p>
+    </div>
+    <a class="btn" href="capstone-dashboard.html">Open it</a>
+  </div>
+  <div class="grid-2">
+    <div>
+      <h3>What to hand in</h3>
+      <ul style="color:var(--ink-soft);padding-left:20px">
+        <li>A link to your own dashboard build, or a screenshot set with the SQL that produced each tile.</li>
+        <li>A metric dictionary: every tile, its numerator, denominator, exclusions and owner.</li>
+        <li>A 400-word executive summary that names three findings and one decision.</li>
+        <li>The anomaly rules, including why you chose the baseline window and threshold.</li>
+      </ul>
+      <h3>Defence questions</h3>
+      <ul style="color:var(--ink-soft);padding-left:20px">
+        <li>Why is your utilisation denominator 600 minutes, and what changes if it is 480?</li>
+        <li>Which tile would move first if the department added a Saturday list, and why?</li>
+        <li>What would make your repeat-rate finding disappear?</li>
+        <li>Where could this dashboard cause harm if a manager acted on it alone?</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Grading</h3>
+      <table class="rubric" style="background:var(--surface);border:1px solid var(--line-strong);padding:0 14px">
+        <tr><td>Every tile traces to a documented SQL query</td><td>20</td></tr>
+        <tr><td>Metric definitions survive the defence questions</td><td>25</td></tr>
+        <tr><td>Anomaly logic is stated and justified</td><td>15</td></tr>
+        <tr><td>Narrative is accurate, specific and non-causal where the data cannot support causation</td><td>20</td></tr>
+        <tr><td>Accessibility, small-n suppression and freshness handled</td><td>10</td></tr>
+        <tr><td>Ten-minute walkthrough is clear and honest</td><td>10</td></tr>
+      </table>
+      <div class="note" style="margin-top:18px"><strong>Note on causality.</strong> This database is observational and synthetic. You can describe association and timing; you cannot claim that a protocol change caused a repeat-rate fall unless you designed a comparison that supports it. Saying so is worth marks, not a deduction.</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>MRI·SQL — capstone studio. Synthetic data only; no real patient information.</p>
+    <p class="mono">SQLite · sql.js · <span data-year></span></p>
+  </div>
+</footer>
+
+<script src="data/schema.js"></script>
+<script src="data/seed.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
